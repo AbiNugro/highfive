@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { MemoryScene } from "@/data/memories";
-import type { InterfaceCopy } from "@/data/localization";
+import type { InterfaceCopy, Language } from "@/data/localization";
+import { GUESTBOOK_MESSAGE_LIMIT } from "@/lib/guestbook/constants";
 import { RichText } from "./RichText";
-
-const MESSAGE_LIMIT = 280;
 
 type GuestbookPanelProps = {
   scene: MemoryScene;
   copy: InterfaceCopy["guestbook"];
+  language: Language;
   onSubmitted?: () => void;
 };
 
-export function GuestbookPanel({ scene, copy: interfaceCopy, onSubmitted }: GuestbookPanelProps) {
+export function GuestbookPanel({
+  scene,
+  copy: interfaceCopy,
+  language,
+  onSubmitted,
+}: GuestbookPanelProps) {
   const [message, setMessage] = useState("");
-  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const transitionTimerRef = useRef<number | null>(null);
   const copy = scene.guestbook;
@@ -28,15 +34,35 @@ export function GuestbookPanel({ scene, copy: interfaceCopy, onSubmitted }: Gues
 
   if (!copy) return null;
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!message.trim()) {
-      setHasError(true);
+      setErrorMessage(interfaceCopy.emptyError);
       return;
     }
 
-    setHasError(false);
+    setErrorMessage("");
+    setSending(true);
+
+    try {
+      const response = await fetch("/api/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, language }),
+      });
+
+      if (!response.ok) {
+        setErrorMessage(interfaceCopy.sendError);
+        setSending(false);
+        return;
+      }
+    } catch {
+      setErrorMessage(interfaceCopy.sendError);
+      setSending(false);
+      return;
+    }
+
     setSubmitted(true);
     if (onSubmitted) {
       transitionTimerRef.current = window.setTimeout(() => {
@@ -71,29 +97,29 @@ export function GuestbookPanel({ scene, copy: interfaceCopy, onSubmitted }: Gues
           <div className="guestbook-form__label-row">
             <label className="sr-only" htmlFor="guestbook-message">{interfaceCopy.messageLabel}</label>
             <span className="font-mono tabular-nums" aria-live="polite">
-              {message.length}/{MESSAGE_LIMIT}
+              {message.length}/{GUESTBOOK_MESSAGE_LIMIT}
             </span>
           </div>
           <textarea
             id="guestbook-message"
             name="message"
             value={message}
-            maxLength={MESSAGE_LIMIT}
+            maxLength={GUESTBOOK_MESSAGE_LIMIT}
             rows={4}
             placeholder={copy.placeholder}
             aria-describedby="guestbook-error"
             onChange={(event) => {
               setMessage(event.target.value);
-              if (hasError) setHasError(false);
+              if (errorMessage) setErrorMessage("");
             }}
           />
           <div className="guestbook-form__footer">
             <div>
               <p id="guestbook-error" className="guestbook-form__error" aria-live="polite">
-                {hasError ? interfaceCopy.emptyError : ""}
+                {errorMessage}
               </p>
             </div>
-            <button type="submit">{copy.buttonLabel}</button>
+            <button type="submit" disabled={sending}>{copy.buttonLabel}</button>
           </div>
         </form>
       )}

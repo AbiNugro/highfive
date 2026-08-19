@@ -4,7 +4,6 @@
   --cream: #fff9ec;
   --ink: #342a29;
   --rose: #f6c7cf;
-  --rose-deep: #c95f73;
   --butter: #f7df83;
   --sky: #b9d9e8;
   --sage: #bdcfad;
@@ -15,9 +14,6 @@
 }
 
 @theme inline {
-  --color-background: var(--cream);
-  --color-foreground: var(--ink);
-  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -54,6 +50,12 @@ button:focus-visible {
   font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
 }
 
+:lang(ko) body,
+:lang(ko) .font-note,
+:lang(ko) .font-mono {
+  font-family: var(--font-noto-sans-kr), "Apple SD Gothic Neo", sans-serif;
+}
+
 .memory-shell {
   min-height: 100dvh;
   display: grid;
@@ -79,6 +81,39 @@ button:focus-visible {
 
 .memory-canvas--started:active {
   cursor: grabbing;
+}
+
+.session-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--butter);
+  color: var(--ink);
+  text-align: center;
+}
+
+.session-loading__mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 1px solid rgb(52 42 41 / 0.12);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+  font-size: 26px;
+  transform: rotate(-5deg);
+}
+
+.session-loading .font-mono {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .login-scene,
@@ -590,6 +625,11 @@ button:focus-visible {
   font-weight: 700;
 }
 
+.guestbook-form button:disabled {
+  cursor: default;
+  opacity: 0.64;
+}
+
 .guestbook-thanks {
   margin-top: 16px;
   padding: 18px;
@@ -743,8 +783,7 @@ button:focus-visible {
   padding: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
   pointer-events: none;
 }
 
@@ -759,26 +798,6 @@ button:focus-visible {
   line-height: 1.4;
   text-align: left;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 2px 8px rgb(0 0 0 / 0.65);
-}
-
-.photo-finale__ending button {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--cream);
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: transform 150ms ease-out;
-  pointer-events: auto;
-}
-
-.photo-finale__ending button:active {
-  transform: scale(0.96);
 }
 
 .scene-exit .photo-finale__track {
@@ -908,6 +927,36 @@ button:focus-visible {
   justify-content: flex-end;
 }
 
+.story-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgb(255 253 247 / 0.78);
+  box-shadow:
+    0 0 0 1px rgb(52 42 41 / 0.06),
+    0 1px 2px -1px rgb(52 42 41 / 0.08),
+    0 5px 14px rgb(52 42 41 / 0.09);
+}
+
+.story-controls .language-toggle {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.story-controls .audio-control {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 1px 0 rgb(52 42 41 / 0.09);
+}
+
+.story-controls .logout-control {
+  box-shadow: inset 1px 0 rgb(52 42 41 / 0.09);
+}
+
 .story-progress {
   flex: 1;
   min-width: 0;
@@ -982,6 +1031,38 @@ button:focus-visible {
   transition-property: transform, opacity;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
+}
+
+.logout-control {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition-property: transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.logout-control svg {
+  width: 19px;
+  height: 19px;
+}
+
+.logout-control:active {
+  transform: scale(0.96);
+}
+
+.logout-control:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
 }
 
 .audio-control:disabled {
@@ -1106,6 +1187,60 @@ button:focus-visible {
     box-shadow: 0 0 0 1px rgb(52 42 41 / 0.09), 0 18px 55px rgb(52 42 41 / 0.22);
   }
 
+}
+
+@media (min-width: 900px) {
+  .memory-shell {
+    isolation: isolate;
+    position: relative;
+  }
+
+  .memory-shell::before,
+  .memory-shell::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .memory-shell::before {
+    inset: -24px;
+    background-image:
+      url("/photos/finale/memory-13.webp"),
+      url("/photos/finale/memory-06.webp"),
+      url("/photos/finale/memory-11.webp"),
+      url("/photos/finale/memory-18.webp"),
+      url("/photos/finale/memory-19.webp"),
+      url("/photos/finale/memory-07.webp");
+    background-repeat: no-repeat;
+    background-position:
+      left -5vw top -7vh,
+      left -10vw center,
+      left -3vw bottom -8vh,
+      right -5vw top -7vh,
+      right -10vw center,
+      right -3vw bottom -8vh;
+    background-size:
+      clamp(360px, 34vw, 620px) auto,
+      clamp(360px, 34vw, 620px) auto,
+      clamp(360px, 34vw, 620px) auto,
+      clamp(360px, 34vw, 620px) auto,
+      clamp(360px, 34vw, 620px) auto,
+      clamp(360px, 34vw, 620px) auto;
+    filter: blur(10px) saturate(0.78) contrast(0.94);
+    opacity: 0.58;
+    transform: scale(1.025);
+  }
+
+  .memory-shell::after {
+    background: rgb(222 210 192 / 0.48);
+    box-shadow: inset 0 0 160px rgb(86 66 54 / 0.12);
+  }
+
+  .memory-canvas {
+    z-index: 1;
+  }
 }
 
 @media (max-height: 720px) {

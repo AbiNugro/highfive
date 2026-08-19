@@ -1,10 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Photo } from "@/data/memories";
 import type { InterfaceCopy, Language } from "@/data/localization";
-import {
-  authenticateRecipient,
-  type RecipientProfile,
-} from "@/data/recipients";
 import { PhotoCard } from "./PhotoCard";
 import { LanguageToggle } from "./LanguageToggle";
 
@@ -14,7 +10,7 @@ type LoginSceneProps = {
   language: Language;
   copy: InterfaceCopy;
   onLanguageChange: (language: Language) => void;
-  onLogin: (recipient: RecipientProfile) => void;
+  onLogin: (username: string, password: string) => Promise<boolean>;
 };
 
 export function LoginScene({
@@ -28,18 +24,24 @@ export function LoginScene({
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
   const [hasError, setHasError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const recipient = authenticateRecipient(username, code);
 
-    if (!recipient) {
+    if (!username.trim() || !code.trim()) {
       setHasError(true);
       return;
     }
 
     setHasError(false);
-    onLogin(recipient);
+    setSubmitting(true);
+    const success = await onLogin(username, code);
+
+    if (!success) {
+      setHasError(true);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -94,7 +96,7 @@ export function LoginScene({
               if (hasError) setHasError(false);
             }}
             placeholder={copy.login.namePlaceholder}
-            disabled={leaving}
+            disabled={leaving || submitting}
             required
           />
         </div>
@@ -113,7 +115,7 @@ export function LoginScene({
             }}
             placeholder={copy.login.passwordPlaceholder}
             aria-describedby={hasError ? "login-error" : undefined}
-            disabled={leaving}
+            disabled={leaving || submitting}
             required
           />
         </div>
@@ -122,7 +124,7 @@ export function LoginScene({
           {hasError ? copy.login.error : ""}
         </p>
 
-        <button type="submit" className="login-button" disabled={leaving}>
+        <button type="submit" className="login-button" disabled={leaving || submitting}>
           <span>{copy.login.button}</span>
           <span aria-hidden="true">→</span>
         </button>

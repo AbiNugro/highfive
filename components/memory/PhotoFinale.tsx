@@ -6,14 +6,17 @@ import { RichText } from "./RichText";
 type PhotoFinaleProps = {
   scene: MemoryScene;
   copy: InterfaceCopy["finale"];
-  onQuit?: () => void;
 };
 
-export function PhotoFinale({ scene, copy, onQuit }: PhotoFinaleProps) {
-  const rows = [0, 2, 4, 1].map((offset) => [
-    ...scene.photos.slice(offset),
-    ...scene.photos.slice(0, offset),
-  ]);
+export function PhotoFinale({ scene, copy }: PhotoFinaleProps) {
+  const rowCount = 4;
+  const photosPerRow = Math.ceil(scene.photos.length / rowCount);
+  const rows = Array.from({ length: rowCount }, (_, rowIndex) =>
+    scene.photos.slice(
+      rowIndex * photosPerRow,
+      (rowIndex + 1) * photosPerRow,
+    ),
+  ).filter((photos) => photos.length > 0);
 
   return (
     <div className="photo-finale" data-testid="photo-finale">
@@ -57,9 +60,6 @@ export function PhotoFinale({ scene, copy, onQuit }: PhotoFinaleProps) {
                 <span key={line}>{line}</span>
               ))}
             </p>
-          ) : null}
-          {onQuit ? (
-            <button type="button" onClick={onQuit}>{copy.quit}</button>
           ) : null}
         </div>
       </div>

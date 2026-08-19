@@ -14,9 +14,9 @@ export function AudioControl({ muted, playing, unavailable, songTitle, copy, onT
   const audible = playing && !muted && !unavailable;
   const controlLabel = unavailable
     ? copy.unavailable(songTitle)
-    : muted
-      ? copy.play(songTitle)
-      : copy.mute(songTitle);
+    : audible
+      ? copy.mute(songTitle)
+      : copy.play(songTitle);
 
   return (
     <button
@@ -24,7 +24,7 @@ export function AudioControl({ muted, playing, unavailable, songTitle, copy, onT
       className={cn("audio-control", audible && "audio-control--playing")}
       onClick={onToggle}
       aria-label={controlLabel}
-      aria-pressed={!muted}
+      aria-pressed={audible}
       disabled={unavailable}
       title={controlLabel}
     >

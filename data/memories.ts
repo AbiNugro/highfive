@@ -4,12 +4,12 @@ export type Photo = {
   caption?: string;
 };
 
-export type SceneType =
+type SceneType =
   | "text"
   | "guestbook"
   | "photo-finale";
 
-export type GuestbookCopy = {
+type GuestbookCopy = {
   placeholder: string;
   buttonLabel: string;
   successTitle: string;
@@ -30,38 +30,55 @@ export type MemoryScene = {
   finaleText?: string[];
 };
 
-const photo = (id: string, alt: string, caption?: string): Photo => ({
-  src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`,
+const localPhoto = (src: string, alt: string, caption?: string): Photo => ({
+  src,
   alt,
   caption,
 });
 
-const library = {
-  coast: photo("photo-1507525428034-b723cf961d3e", "Waves on a quiet beach", "wind, waves, and stories"),
-  flowers: photo("photo-1490750967868-88aa4486c946", "Small flowers in the afternoon", "a little memory"),
-  sunset: photo("photo-1500530855697-b586d89ba3ee", "Sunset behind the mountains", "a warm afternoon"),
-  road: photo("photo-1500534314209-a25ddb2bd429", "A long road through an open landscape", "no map needed"),
-  picnic: photo("photo-1528605248644-14dd04022da1", "Friends gathered around one table", "the loudest table"),
-  laugh: photo("photo-1529156069898-49953e39b3ac", "A group of friends laughing together", "no normal photos"),
-  balloons: photo("photo-1530103862676-de8c9debad1d", "Balloons at a celebration", "a surprise party"),
-  hands: photo("photo-1529333166437-7750a6dd5a70", "Friends walking side by side", "in the same direction"),
-};
-
 export const loginPhotos: Photo[] = [
-  library.coast,
-  library.picnic,
-  library.balloons,
+  localPhoto(
+    "/photos/login/login-01.webp",
+    "The High Five team taking a mirror selfie together",
+    "the mirror selfie",
+  ),
+  localPhoto(
+    "/photos/login/login-02.webp",
+    "Friends celebrating a birthday together in the classroom",
+    "the birthday surprise",
+  ),
+  localPhoto(
+    "/photos/login/login-03.webp",
+    "The High Five project, name tags, and third-place certificate",
+    "we really did it",
+  ),
 ];
 
 const finalePhotos: Photo[] = [
-  library.coast,
-  library.laugh,
-  library.sunset,
-  library.hands,
-  library.flowers,
-  library.road,
-  library.picnic,
-  library.balloons,
+  // Row 1
+  localPhoto("/photos/finale/memory-01.webp", "Friends taking a selfie around classroom tables"),
+  localPhoto("/photos/finale/memory-06.webp", "Friends posing together on a wooden bridge"),
+  localPhoto("/photos/finale/memory-13.webp", "The team celebrating with a third-place certificate"),
+  localPhoto("/photos/finale/memory-18.webp", "Friends posing together inside a radio studio"),
+  localPhoto("/photos/finale/memory-05.webp", "Friends sharing a meal at a restaurant"),
+  // Row 2
+  localPhoto("/photos/finale/memory-02.webp", "The team smiling together around a classroom table"),
+  localPhoto("/photos/finale/memory-07.webp", "Friends taking a cheerful group selfie"),
+  localPhoto("/photos/finale/memory-12.webp", "The team working together on their project"),
+  localPhoto("/photos/finale/memory-17.webp", "The team showing their award at the event"),
+  localPhoto("/photos/finale/memory-19.webp", "Friends making high-five poses on auditorium stairs"),
+  // Row 3
+  localPhoto("/photos/finale/memory-03.webp", "Program participants posing together in the classroom"),
+  localPhoto("/photos/finale/memory-08.webp", "Friends gathered around a table for dinner"),
+  localPhoto("/photos/finale/memory-14.webp", "The team posing with their project and certificate"),
+  localPhoto("/photos/finale/memory-04.webp", "Friends sitting together in cinema seats"),
+  localPhoto("/photos/finale/memory-16.webp", "Friends taking a selfie while holding their certificates"),
+  // Row 4
+  localPhoto("/photos/finale/memory-09.webp", "Friends spending time together around a classroom table"),
+  localPhoto("/photos/finale/memory-10.webp", "The group smiling around a long table of food"),
+  localPhoto("/photos/finale/memory-11.webp", "World Friends Korea participants posing on the event stage"),
+  localPhoto("/photos/finale/memory-15.webp", "The team making high-five poses beside their project"),
+  localPhoto("/photos/finale/memory-20.webp", "Friends reaching toward the camera on auditorium stairs"),
 ];
 
 export const memories: MemoryScene[] = [

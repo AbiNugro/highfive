@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { MemoryScene as MemorySceneData } from "@/data/memories";
-import type { InterfaceCopy } from "@/data/localization";
+import type { InterfaceCopy, Language } from "@/data/localization";
 import { FloatingSticker } from "./FloatingSticker";
 import { GuestbookPanel } from "./GuestbookPanel";
 import { PhotoFinale } from "./PhotoFinale";
@@ -13,18 +13,18 @@ type MemorySceneProps = {
   scene: MemorySceneData;
   direction: 1 | -1;
   copy: InterfaceCopy;
+  language: Language;
   phase?: "enter" | "exit";
   onGuestbookSubmitted?: () => void;
-  onQuit?: () => void;
 };
 
 export function MemoryScene({
   scene,
   direction,
   copy,
+  language,
   phase = "enter",
   onGuestbookSubmitted,
-  onQuit,
 }: MemorySceneProps) {
   const isGuestbook = scene.type === "guestbook";
   const isPhotoFinale = scene.type === "photo-finale";
@@ -89,9 +89,14 @@ export function MemoryScene({
         ) : null}
         <h2 className="text-balance">{scene.title}</h2>
         {isGuestbook ? (
-          <GuestbookPanel scene={scene} copy={copy.guestbook} onSubmitted={onGuestbookSubmitted} />
+          <GuestbookPanel
+            scene={scene}
+            copy={copy.guestbook}
+            language={language}
+            onSubmitted={onGuestbookSubmitted}
+          />
         ) : isPhotoFinale ? (
-          <PhotoFinale scene={scene} copy={copy.finale} onQuit={onQuit} />
+          <PhotoFinale scene={scene} copy={copy.finale} />
         ) : (
           <div className="scene-copy__body">
             {scene.content.map((paragraph, index) => (

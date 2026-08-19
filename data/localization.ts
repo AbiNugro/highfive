@@ -5,6 +5,7 @@ export type Language = "en" | "ko";
 export type InterfaceCopy = {
   languageLabel: string;
   login: {
+    loading: string;
     archive: string;
     eyebrow: string;
     titleBefore: string;
@@ -19,6 +20,7 @@ export type InterfaceCopy = {
     error: string;
   };
   story: {
+    logout: string;
     swipe: string;
     sendToFinish: string;
     scrollHint: string;
@@ -32,10 +34,10 @@ export type InterfaceCopy = {
   guestbook: {
     messageLabel: string;
     emptyError: string;
+    sendError: string;
   };
   finale: {
     galleryLabel: string;
-    quit: string;
   };
   audio: {
     unavailable: (title: string) => string;
@@ -48,6 +50,7 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
   en: {
     languageLabel: "Change language",
     login: {
+      loading: "Opening the memory archive...",
       archive: "HIGH FIVE MEMORY ARCHIVE",
       eyebrow: "TEAM CHECK-IN · 5/5",
       titleBefore: "Yooo, is this the",
@@ -62,6 +65,7 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
       error: "Brooo 😭 try again.",
     },
     story: {
+      logout: "Log out",
       swipe: "swipe · drag",
       sendToFinish: "send to finish",
       scrollHint: "scroll a little ↓",
@@ -77,10 +81,10 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
     guestbook: {
       messageLabel: "Your message",
       emptyError: "Write something first, okay?",
+      sendError: "It didn't send 😭 try again.",
     },
     finale: {
       galleryLabel: "Some of my favorite memories, moving continuously",
-      quit: "Quit ↗",
     },
     audio: {
       unavailable: (title) => `${title} is unavailable`,
@@ -91,6 +95,7 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
   ko: {
     languageLabel: "언어 바꾸기",
     login: {
+      loading: "추억 보관함을 여는 중...",
       archive: "HIGH FIVE 추억 보관함",
       eyebrow: "팀원 확인 · 5/5",
       titleBefore: "요오오, 혹시",
@@ -105,6 +110,7 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
       error: "에이이 😭 다시 해봐.",
     },
     story: {
+      logout: "로그아웃",
       swipe: "밀어서 넘기기",
       sendToFinish: "보내면 진짜 끝",
       scrollHint: "조금만 더 내려봐 ↓",
@@ -120,10 +126,10 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
     guestbook: {
       messageLabel: "나에게 남길 말",
       emptyError: "뭐라도 먼저 써줘어어 ㅠㅠ",
+      sendError: "전송이 안 됐어 ㅠㅠ 다시 해봐.",
     },
     finale: {
       galleryLabel: "우리가 함께한 추억 사진이 천천히 움직이고 있어요",
-      quit: "나가기 ↗",
     },
     audio: {
       unavailable: (title) => `${title}을(를) 재생할 수 없어`,
@@ -492,156 +498,30 @@ const koreanScenes: Record<number, SceneTranslation> = {
   },
 };
 
-const koreanRecipientMessages: Record<string, Record<number, Pick<MemoryScene, "title" | "content">>> = {
-  nayeong: {
-    15: {
-      title: "나여어어엉~",
-      content: [
-        "담배 좀 덜 피워어어, 건강에 안 좋아 ㅋㅋㅋ",
-        "농담이야...",
-        "음...",
-        "완전 농담은 아닐지도 ㅠㅠ",
-        "대학생활도 파이팅!",
-        "언젠가 꼭 선생님이 돼서 많은 사람들에게 도움을 줄 수 있으면 좋겠어.",
-        "좋은 선생님이 되어야 해.",
-        "학생들한테 너무 무섭게 하지는 말고 ㅋㅋㅋ",
-        "애들이 불쌍하잖아 ㅠㅠ",
-        "너를 알게 돼서 진짜 좋았어.",
-        "넌 정말 조용하고 차분하지만, 주변 사람들을 진심으로 잘 챙겨 주는 것 같아.",
-        "나는 리더 역할이 너랑 정말 잘 어울린다고 생각해.",
-        "그리고 MBTI도 같아서 가끔 이런 생각이 들어:",
-        "“흐음... 어쩌면 우리 은근 비슷한 점이 있나?”",
-        "ㅋㅋㅋㅋㅋ",
-        "진짜인지는 나도 모르겠어 ㅠㅠ",
-        "그리고 나 잊으면 안 돼에에.",
-        "나중에 우리가 자주 연락하지 않더라도, 내 이름을 보고 절대 이렇게 생각하지 마:",
-        "“이 사람 누구였지?”",
-        "진짜 경고한다 ㅠㅠ",
-        "그리고 더 많이 챙겨 주지 못해서 미안해.",
-        "앞으로 하는 일 전부 잘됐으면 좋겠어.",
-        "너 자신도 꼭 잘 챙기고.",
-        "언젠가 다시 만나자, 나영아~",
-        "다시 만날 때는 진짜 선생님이 되어 있으려나 🫡",
-      ],
-    },
-  },
-  surin: {
-    15: {
-      title: "수리이이인 ㅠㅠ",
-      content: [
-        "너는 왜 그렇게 사람을 약 올려 ㅋㅋㅋ",
-        "진짜로.",
-        "너 조심해.",
-        "인도네시아에서는 복수를 못 했지만...",
-        "언젠가 다시 만나면 그동안 당한 거 **전부** 복수할 거야 ㅠㅠ",
-        "아 맞다, 우리가 얘기할 때 가끔 내 대답이 네 말이랑 전혀 상관없었던 것도 미안해.",
-        "나 듣고는 있었어 진짜야 ㅠㅠ",
-        "문제는...",
-        "네가 말을 너어어무 빨리 하는데...",
-        "목소리는 또 너무 작아.",
-        "왜 그러는 거야???",
-        "내 영어 듣기에는 최악의 조합이야 ㅠㅠㅠ",
-        "가끔 나는 진짜 그냥:",
-        "“응...?”",
-        "그러고 다시 물어보는 대신...",
-        "내가 알아들은 것 같은 말에 그냥 아무 대답이나 했어.",
-        "ㅋㅋㅋㅋㅋ 미안 ㅠㅠ",
-        "그래도 진짜 고마워, 수린아.",
-        "난 네 에너지가 정말 좋아.",
-        "네 덕분에 우리 팀이 훨씬 재밌었고 하나도 지루하지 않았어.",
-        "대학생활도 파이팅이야아아.",
-        "그리고 이제 모두를 조금만 덜 괴롭혀 ㅋㅋㅋ",
-        "언젠가 다시 만나자~",
-        "아, 그리고...",
-        "Arman이 네가 보고 싶대.",
-        "나는 그냥 전달만 하는 거야.",
-        "나랑은 진짜 아무 상관 없어 🙏ㅠㅠ",
-      ],
-    },
-  },
-  jiheon: {
-    15: {
-      title: "요오오오 지허어어언.",
-      content: [
-        "나 아직도 우리 오락실 게임 결과 인정 못 해 ㅠㅠ",
-        "일단...",
-        "내 양궁 점수가 그렇게 낮을 리가 없어.",
-        "아직도 못 받아들이겠어.",
-        "그리고 두 번째...",
-        "네가 두 번째 게임에서 이긴 건 그냥 완전 운이었어.",
-        "나는 왜 계속 나 혼자 죽고 있었던 거야 ㅋㅋㅋㅋㅋ ㅠㅠ",
-        "근데 레이싱은?",
-        "하하.",
-        "내가 이겼지.",
-        "그러니까 아직 점수는 **2–1**이야, 알겠지?",
-        "아주 정확하게 기억해 둬.",
-        "다음에 만나면 이어서 하는 거다.",
-        "그때는 점수 차를 더 벌려 줄게 ㅠㅠ",
-        "근데 진짜 네 분위기가 좋아.",
-        "너랑 얘기하면 그냥 정말 편해.",
-        "내가 무슨 말을 해도 작은 반응 하나하나가 진짜 내 얘기를 듣고 있다는 느낌을 줬어.",
-        "그게 정말 고마웠어.",
-        "그래서인지 벌써 네가 내 베스트 프렌드처럼 느껴지는 것 같아 ㅋㅋㅋ",
-        "너랑 이런저런 얘기 나누는 것도 정말 재밌었어.",
-        "프로젝트 얘기든, 아무 말이든, 뭐든지.",
-        "그냥 재밌어.",
-        "군대도 잘 다녀와, brooo 🫡",
-        "네가 전역할 때쯤이면 나는 벌써 대학을 졸업했을지도 몰라 ㅋㅋㅋ",
-        "그러니까 다시 만날 때 누가 제일 많이 변했는지 보자 ㅠㅠ",
-        "거기서 몸조심해, 지헌아.",
-        "언젠가 다시 만나자.",
-        "그리고 기억해...",
-        "**2–1.**",
-        "다음에도 내가 이길 거야 히히~",
-      ],
-    },
-  },
-  yunho: {
-    15: {
-      title: "윤호오오오.",
-      content: [
-        "그러니까 결론은...",
-        "너 전혀 조용한 애 아니더라 ㅠㅠ",
-        "처음에는 내가 이랬어:",
-        "“와, 윤호 진짜 차분하다.”",
-        "조용하고.",
-        "느긋하고.",
-        "착한 아이인 줄 알았는데.",
-        "조금씩 시간이 지나니까...",
-        "왜 그렇게 장난꾸러기가 된 거야???",
-        "ㅠㅠㅠ",
-        "나 완전 속았잖아 ㅋㅋㅋ",
-        "그리고 너 진짜 먹는 것도 좋아하더라 ㅠㅠ",
-        "아직 먹여 보고 싶었던 인도네시아 음식이 너어어무 많아서 진짜 아쉬워.",
-        "내 음식 리스트 아직 안 끝났어.",
-        "그러니까...",
-        "너 다시 인도네시아에 와야겠다.",
-        "선택권 없어 🙏 헤헤.",
-        "군대도 잘 다녀와, 막내야 ㅋㅋㅋ",
-        "죽으면 안 돼 ㅠㅠㅠ",
-        "아니 진짜로, 꼭 건강하고 거기서 몸 잘 챙겨.",
-        "그리고 내가 언젠가 한국에 가면 그때는 **네가** 맛있는 음식 추천해 줘야 해.",
-        "근데 기억해:",
-        "**돼지고기 안 돼.**",
-        "**술도 안 돼.**",
-        "이상한 거 추천할 생각은 하지도 마 ㅠㅠ",
-        "언젠가 다시 만나자, 윤호야~",
-        "다음에 볼 때도 여전히 장난꾸러기인지...",
-        "아니면 다시 조용한 윤호로 돌아갔는지 보고 싶다 ㅋㅋㅋ",
-      ],
-    },
-  },
-};
-
 const koreanPhotoCopy = new Map<string, Pick<Photo, "alt" | "caption">>([
-  ["photo-1507525428034-b723cf961d3e", { alt: "잔잔한 바닷가의 파도", caption: "바람, 파도, 그리고 우리 이야기" }],
-  ["photo-1490750967868-88aa4486c946", { alt: "오후의 작은 꽃들", caption: "조그마한 추억 하나" }],
-  ["photo-1500530855697-b586d89ba3ee", { alt: "산 뒤로 지는 노을", caption: "따뜻했던 오후" }],
-  ["photo-1500534314209-a25ddb2bd429", { alt: "탁 트인 풍경 속 긴 길", caption: "지도는 없어도 돼" }],
-  ["photo-1528605248644-14dd04022da1", { alt: "한 테이블에 모인 친구들", caption: "제일 시끄러운 테이블" }],
-  ["photo-1529156069898-49953e39b3ac", { alt: "함께 웃고 있는 친구들", caption: "멀쩡한 사진은 없어" }],
-  ["photo-1530103862676-de8c9debad1d", { alt: "파티에 걸린 풍선들", caption: "깜짝 파티" }],
-  ["photo-1529333166437-7750a6dd5a70", { alt: "나란히 걷는 친구들", caption: "같은 방향으로" }],
+  ["/photos/login/login-01.webp", { alt: "High Five 팀이 함께 찍은 거울 셀카", caption: "우리의 거울 셀카" }],
+  ["/photos/login/login-02.webp", { alt: "교실에서 함께 생일을 축하하는 친구들", caption: "생일 서프라이즈" }],
+  ["/photos/login/login-03.webp", { alt: "High Five 프로젝트와 이름표, 3등 상장", caption: "우리 진짜 해냈다" }],
+  ["/photos/finale/memory-01.webp", { alt: "교실 테이블에 둘러앉아 셀카를 찍는 친구들" }],
+  ["/photos/finale/memory-02.webp", { alt: "교실 테이블에 모여 함께 웃는 팀원들" }],
+  ["/photos/finale/memory-03.webp", { alt: "교실에서 함께 포즈를 취한 프로그램 참가자들" }],
+  ["/photos/finale/memory-04.webp", { alt: "영화관 좌석에 나란히 앉은 친구들" }],
+  ["/photos/finale/memory-05.webp", { alt: "식당에서 함께 식사하는 친구들" }],
+  ["/photos/finale/memory-06.webp", { alt: "나무 다리 위에서 함께 포즈를 취한 친구들" }],
+  ["/photos/finale/memory-07.webp", { alt: "다 함께 즐겁게 찍은 단체 셀카" }],
+  ["/photos/finale/memory-08.webp", { alt: "저녁 식사를 위해 한 테이블에 모인 친구들" }],
+  ["/photos/finale/memory-09.webp", { alt: "교실 테이블에 둘러앉아 시간을 보내는 친구들" }],
+  ["/photos/finale/memory-10.webp", { alt: "음식이 놓인 긴 테이블 주위에서 웃는 친구들" }],
+  ["/photos/finale/memory-11.webp", { alt: "행사 무대에서 포즈를 취한 World Friends Korea 참가자들" }],
+  ["/photos/finale/memory-12.webp", { alt: "바닥에 둘러앉아 프로젝트를 함께 만드는 팀원들" }],
+  ["/photos/finale/memory-13.webp", { alt: "3등 상장을 들고 기뻐하는 팀원들" }],
+  ["/photos/finale/memory-14.webp", { alt: "프로젝트와 상장 옆에서 함께 포즈를 취한 팀원들" }],
+  ["/photos/finale/memory-15.webp", { alt: "프로젝트 옆에서 하이파이브 포즈를 취한 팀원들" }],
+  ["/photos/finale/memory-16.webp", { alt: "상장을 들고 함께 셀카를 찍는 친구들" }],
+  ["/photos/finale/memory-17.webp", { alt: "행사장에서 수상 결과를 보여 주는 팀원들" }],
+  ["/photos/finale/memory-18.webp", { alt: "라디오 스튜디오 안에서 함께 포즈를 취한 친구들" }],
+  ["/photos/finale/memory-19.webp", { alt: "강당 계단에서 하이파이브 포즈를 취한 친구들" }],
+  ["/photos/finale/memory-20.webp", { alt: "강당 계단에서 카메라 쪽으로 손을 뻗은 친구들" }],
 ]);
 
 function localizePhoto(photo: Photo, language: Language): Photo {
@@ -649,7 +529,6 @@ function localizePhoto(photo: Photo, language: Language): Photo {
   const photoId = [...koreanPhotoCopy.keys()].find((id) => photo.src.includes(id));
   return photoId ? { ...photo, ...koreanPhotoCopy.get(photoId) } : photo;
 }
-
 export function localizePhotos(photos: Photo[], language: Language): Photo[] {
   return photos.map((photo) => localizePhoto(photo, language));
 }
@@ -657,19 +536,13 @@ export function localizePhotos(photos: Photo[], language: Language): Photo[] {
 export function localizeMemories(
   scenes: MemoryScene[],
   language: Language,
-  recipientId?: string,
 ): MemoryScene[] {
-  const recipientMessages =
-    language === "ko" && recipientId ? koreanRecipientMessages[recipientId] : undefined;
-
   return scenes.map((scene) => {
     const translatedScene = language === "ko" ? koreanScenes[scene.id] : undefined;
-    const personalizedScene = recipientMessages?.[scene.id];
 
     return {
       ...scene,
       ...translatedScene,
-      ...personalizedScene,
       photos: localizePhotos(scene.photos, language),
     };
   });

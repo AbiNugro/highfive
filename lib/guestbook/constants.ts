@@ -1,0 +1,1 @@
+export const GUESTBOOK_MESSAGE_LIMIT = 1_000;

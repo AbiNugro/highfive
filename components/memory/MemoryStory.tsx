@@ -11,11 +11,14 @@ import {
 } from "@/data/localization";
 import {
   memoriesForRecipient,
+  type LoginResponse,
+  type PersonalMessage,
   type RecipientProfile,
 } from "@/data/recipients";
 import { AudioControl } from "./AudioControl";
 import { LoginScene } from "./LoginScene";
 import { LanguageToggle } from "./LanguageToggle";
+import { LogoutControl } from "./LogoutControl";
 import { MemoryScene } from "./MemoryScene";
 import { StoryProgress } from "./StoryProgress";
 
@@ -26,7 +29,8 @@ const LOGIN_TRANSITION_MS = 280;
 export function MemoryStory() {
   const [started, setStarted] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
-  const [loginVisible, setLoginVisible] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [loginVisible, setLoginVisible] = useState(false);
   const [loginLeaving, setLoginLeaving] = useState(false);
   const [recipient, setRecipient] = useState<RecipientProfile | null>(null);
   const [current, setCurrent] = useState(0);
@@ -35,6 +39,7 @@ export function MemoryStory() {
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [audioUnavailable, setAudioUnavailable] = useState(false);
+  const [personalMessages, setPersonalMessages] = useState<PersonalMessage[]>([]);
   const audioRef = useRef<HTMLAudioElement>(null);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const currentRef = useRef(0);
@@ -45,9 +50,9 @@ export function MemoryStory() {
   const activeMemories = useMemo(
     () =>
       recipient
-        ? memoriesForRecipient(recipient, language)
+        ? memoriesForRecipient(recipient, personalMessages, language)
         : localizeMemories(memories, language),
-    [language, recipient],
+    [language, personalMessages, recipient],
   );
   const copy = interfaceCopy[language];
   const activeLoginPhotos = useMemo(
@@ -109,12 +114,17 @@ export function MemoryStory() {
     setPlaying(false);
     setMuted(false);
     setRecipient(null);
+    setPersonalMessages([]);
     setPrevious(null);
     setCurrent(0);
     setDirection(1);
     setLoginLeaving(false);
     setStarted(false);
     setLoginVisible(true);
+    void fetch("/api/auth/logout", {
+      method: "POST",
+      keepalive: true,
+    });
   }, []);
 
   const goBack = useCallback(() => {
@@ -125,6 +135,43 @@ export function MemoryStory() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const response = await fetch("/api/auth/session", { cache: "no-store" });
+
+        if (!response.ok) {
+          if (!cancelled) setLoginVisible(true);
+          return;
+        }
+
+        const data = (await response.json()) as LoginResponse;
+        if (cancelled) return;
+
+        currentRef.current = 0;
+        guestbookSubmittedRef.current = false;
+        setRecipient(data.recipient);
+        setPersonalMessages(data.messages);
+        setCurrent(0);
+        setDirection(1);
+        setStarted(true);
+        setLoginVisible(false);
+      } catch {
+        if (!cancelled) setLoginVisible(true);
+      } finally {
+        if (!cancelled) setCheckingSession(false);
+      }
+    }
+
+    void restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -145,33 +192,66 @@ export function MemoryStory() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [goBack, goNext, started]);
 
-  const login = async (matchedRecipient: RecipientProfile) => {
-    if (startingRef.current) return;
+  const login = async (username: string, password: string) => {
+    if (startingRef.current) return false;
     startingRef.current = true;
-    currentRef.current = 0;
-    guestbookSubmittedRef.current = false;
-    setRecipient(matchedRecipient);
-    setStarted(true);
-    setLoginLeaving(true);
-    setDirection(1);
-    setCurrent(0);
-    loginTimerRef.current = window.setTimeout(() => {
-      setLoginVisible(false);
-      loginTimerRef.current = null;
-    }, LOGIN_TRANSITION_MS);
+
+    const audio = audioRef.current;
+    let primedAudio: Promise<void> | null = null;
+
+    if (audio) {
+      audio.volume = 0;
+      primedAudio = audio.play().catch(() => undefined);
+    }
+
     try {
-      if (audioRef.current) audioRef.current.volume = 0.32;
-      await audioRef.current?.play();
-      setPlaying(true);
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        audio?.pause();
+        if (audio) audio.currentTime = 0;
+        startingRef.current = false;
+        return false;
+      }
+
+      const data = (await response.json()) as LoginResponse;
+      currentRef.current = 0;
+      guestbookSubmittedRef.current = false;
+      setRecipient(data.recipient);
+      setPersonalMessages(data.messages);
+      setStarted(true);
+      setLoginLeaving(true);
+      setDirection(1);
+      setCurrent(0);
+      loginTimerRef.current = window.setTimeout(() => {
+        setLoginVisible(false);
+        loginTimerRef.current = null;
+      }, LOGIN_TRANSITION_MS);
+
+      if (audio) {
+        await primedAudio;
+        audio.volume = 0.32;
+        setPlaying(!audio.paused);
+      }
+
+      return true;
     } catch {
+      audio?.pause();
+      if (audio) audio.currentTime = 0;
       setPlaying(false);
+      startingRef.current = false;
+      return false;
     }
   };
 
   const toggleAudio = async () => {
     const audio = audioRef.current;
     if (!audio || audioUnavailable) return;
-    if (muted) {
+    if (muted || !playing) {
       setMuted(false);
       audio.muted = false;
       try {
@@ -236,6 +316,13 @@ export function MemoryStory() {
           onError={() => setAudioUnavailable(true)}
         />
 
+        {checkingSession ? (
+          <div className="session-loading" role="status">
+            <span className="session-loading__mark" aria-hidden="true">✋</span>
+            <span className="font-mono">{copy.login.loading}</span>
+          </div>
+        ) : null}
+
         {started ? (
           <>
             <div className="story-scenes">
@@ -245,6 +332,7 @@ export function MemoryStory() {
                   scene={activeMemories[previous]}
                   direction={direction}
                   copy={copy}
+                  language={language}
                   phase="exit"
                 />
               ) : null}
@@ -253,9 +341,9 @@ export function MemoryStory() {
                 scene={scene}
                 direction={direction}
                 copy={copy}
+                language={language}
                 phase="enter"
                 onGuestbookSubmitted={finishGuestbook}
-                onQuit={quitMemories}
               />
             </div>
             <div className={cn("story-chrome story-chrome--top", isFinalScene && "story-chrome--top-final")}>
@@ -266,19 +354,25 @@ export function MemoryStory() {
                   ariaLabel={copy.story.progressLabel(current + 1, storyProgressTotal)}
                 />
               ) : null}
-              <LanguageToggle
-                language={language}
-                label={copy.languageLabel}
-                onChange={setLanguage}
-              />
-              <AudioControl
-                muted={muted}
-                playing={playing}
-                unavailable={audioUnavailable}
-                songTitle={memoryConfig.songTitle}
-                copy={copy.audio}
-                onToggle={toggleAudio}
-              />
+              <div className="story-controls">
+                <LanguageToggle
+                  language={language}
+                  label={copy.languageLabel}
+                  onChange={setLanguage}
+                />
+                <AudioControl
+                  muted={muted}
+                  playing={playing}
+                  unavailable={audioUnavailable}
+                  songTitle={memoryConfig.songTitle}
+                  copy={copy.audio}
+                  onToggle={toggleAudio}
+                />
+                <LogoutControl
+                  label={copy.story.logout}
+                  onLogout={quitMemories}
+                />
+              </div>
             </div>
             {!isFinalScene ? (
               <div className="story-chrome story-chrome--bottom">
