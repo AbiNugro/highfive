@@ -17,15 +17,18 @@ export type InterfaceCopy = {
     passwordLabel: string;
     passwordPlaceholder: string;
     button: string;
+    finaleButton: string;
     error: string;
   };
   story: {
     logout: string;
+    backToLogin: string;
     swipe: string;
     sendToFinish: string;
     scrollHint: string;
     scribble: string;
     progressLabel: (current: number, total: number) => string;
+    publicFinalHelp: string;
     finalHelp: string;
     gestureHelp: string;
     endingAnnouncement: (title: string) => string;
@@ -62,15 +65,19 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
       passwordLabel: "Secret password 👀",
       passwordPlaceholder: "your secret word",
       button: "Let me in",
+      finaleButton: "See our memories",
       error: "Brooo 😭 try again.",
     },
     story: {
       logout: "Log out",
+      backToLogin: "Back to login",
       swipe: "swipe · drag",
       sendToFinish: "send to finish",
       scrollHint: "scroll a little ↓",
       scribble: "memories keep moving",
       progressLabel: (current, total) => `Memory ${current} of ${total}`,
+      publicFinalHelp:
+        "This is the public memory gallery. Use the back button to return to login.",
       finalHelp:
         "This is the final memory. Swipe right or use the left arrow key to go back, or use the quit button to return to login.",
       gestureHelp:
@@ -107,15 +114,19 @@ export const interfaceCopy: Record<Language, InterfaceCopy> = {
       passwordLabel: "비밀 암호 👀",
       passwordPlaceholder: "우리만 아는 비밀 단어",
       button: "들어가 볼까",
+      finaleButton: "우리의 추억 보기",
       error: "에이이 😭 다시 해봐.",
     },
     story: {
       logout: "로그아웃",
+      backToLogin: "로그인으로 돌아가기",
       swipe: "밀어서 넘기기",
       sendToFinish: "보내면 진짜 끝",
       scrollHint: "조금만 더 내려봐 ↓",
       scribble: "추억은 계속 흘러가",
       progressLabel: (current, total) => `추억 ${current} / ${total}`,
+      publicFinalHelp:
+        "공개 추억 갤러리야. 로그인 화면으로 돌아가려면 뒤로 가기 버튼을 눌러 줘.",
       finalHelp:
         "마지막 추억이야. 오른쪽으로 밀거나 왼쪽 화살표 키를 누르면 돌아갈 수 있고, 나가기 버튼을 누르면 로그인 화면으로 이동해.",
       gestureHelp:

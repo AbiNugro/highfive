@@ -346,6 +346,46 @@ button:focus-visible {
   opacity: 0.7;
 }
 
+.login-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.login-finale-button {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: rgb(52 42 41 / 0.76);
+  box-shadow: inset 0 0 0 1px rgb(52 42 41 / 0.18);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 680;
+  transition-property: transform, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.login-button:focus-visible,
+.login-finale-button:focus-visible {
+  outline: 3px solid rgb(52 42 41 / 0.18);
+  outline-offset: 2px;
+}
+
+.login-finale-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.login-finale-button:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+
 .story-scenes {
   position: absolute;
   inset: 0;
@@ -1275,7 +1315,8 @@ button:focus-visible {
     min-height: 44px;
   }
 
-  .login-button {
+  .login-button,
+  .login-finale-button {
     min-height: 48px;
   }
 

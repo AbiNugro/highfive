@@ -41,6 +41,12 @@ Migrasi tersebut mempertahankan semua pesan yang sudah ada, menghapus batas satu
 ```bash
 npm run lint
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Test E2E memvalidasi akses finale publik tanpa login, penguncian navigasi
+finale publik, login normal ke slide pertama, dan alur guestbook menuju finale.
+Respons API di-mock sehingga test tidak memerlukan kredensial Supabase.
 
 Login, pesan personal, session, dan guestbook menggunakan tabel Supabase melalui Route Handler server. Jangan pernah memasukkan `SUPABASE_SECRET_KEY` ke kode browser atau memberi variabel tersebut prefix `NEXT_PUBLIC_`.

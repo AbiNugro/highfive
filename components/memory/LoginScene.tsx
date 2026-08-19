@@ -11,6 +11,7 @@ type LoginSceneProps = {
   copy: InterfaceCopy;
   onLanguageChange: (language: Language) => void;
   onLogin: (username: string, password: string) => Promise<boolean>;
+  onViewFinale: () => void;
 };
 
 export function LoginScene({
@@ -20,15 +21,14 @@ export function LoginScene({
   copy,
   onLanguageChange,
   onLogin,
+  onViewFinale,
 }: LoginSceneProps) {
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
   const [hasError, setHasError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const attemptLogin = async () => {
     if (!username.trim() || !code.trim()) {
       setHasError(true);
       return;
@@ -42,6 +42,11 @@ export function LoginScene({
       setHasError(true);
       setSubmitting(false);
     }
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void attemptLogin();
   };
 
   return (
@@ -124,10 +129,21 @@ export function LoginScene({
           {hasError ? copy.login.error : ""}
         </p>
 
-        <button type="submit" className="login-button" disabled={leaving || submitting}>
-          <span>{copy.login.button}</span>
-          <span aria-hidden="true">→</span>
-        </button>
+        <div className="login-actions">
+          <button type="submit" className="login-button" disabled={leaving || submitting}>
+            <span>{copy.login.button}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            className="login-finale-button"
+            disabled={leaving || submitting}
+            onClick={onViewFinale}
+          >
+            <span>{copy.login.finaleButton}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </form>
     </section>
   );

@@ -33,6 +33,7 @@ export function MemoryStory() {
   const [loginVisible, setLoginVisible] = useState(false);
   const [loginLeaving, setLoginLeaving] = useState(false);
   const [recipient, setRecipient] = useState<RecipientProfile | null>(null);
+  const [publicFinaleOnly, setPublicFinaleOnly] = useState(false);
   const [current, setCurrent] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -114,6 +115,7 @@ export function MemoryStory() {
     setPlaying(false);
     setMuted(false);
     setRecipient(null);
+    setPublicFinaleOnly(false);
     setPersonalMessages([]);
     setPrevious(null);
     setCurrent(0);
@@ -128,9 +130,10 @@ export function MemoryStory() {
   }, []);
 
   const goBack = useCallback(() => {
+    if (publicFinaleOnly) return;
     const value = currentRef.current;
     transitionTo(Math.max(0, value - 1), -1);
-  }, [transitionTo]);
+  }, [publicFinaleOnly, transitionTo]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -154,6 +157,7 @@ export function MemoryStory() {
         currentRef.current = 0;
         guestbookSubmittedRef.current = false;
         setRecipient(data.recipient);
+        setPublicFinaleOnly(false);
         setPersonalMessages(data.messages);
         setCurrent(0);
         setDirection(1);
@@ -222,6 +226,7 @@ export function MemoryStory() {
       currentRef.current = 0;
       guestbookSubmittedRef.current = false;
       setRecipient(data.recipient);
+      setPublicFinaleOnly(false);
       setPersonalMessages(data.messages);
       setStarted(true);
       setLoginLeaving(true);
@@ -245,6 +250,29 @@ export function MemoryStory() {
       setPlaying(false);
       startingRef.current = false;
       return false;
+    }
+  };
+
+  const viewFinale = () => {
+    const finaleIndex = activeMemories.findIndex((memory) => memory.type === "photo-finale");
+    const targetIndex = finaleIndex >= 0 ? finaleIndex : activeMemories.length - 1;
+    const audio = audioRef.current;
+
+    currentRef.current = targetIndex;
+    guestbookSubmittedRef.current = false;
+    setPublicFinaleOnly(true);
+    setStarted(true);
+    setLoginLeaving(true);
+    setDirection(1);
+    setCurrent(targetIndex);
+    loginTimerRef.current = window.setTimeout(() => {
+      setLoginVisible(false);
+      loginTimerRef.current = null;
+    }, LOGIN_TRANSITION_MS);
+
+    if (audio && !audioUnavailable) {
+      audio.volume = 0.32;
+      void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     }
   };
 
@@ -369,7 +397,7 @@ export function MemoryStory() {
                   onToggle={toggleAudio}
                 />
                 <LogoutControl
-                  label={copy.story.logout}
+                  label={recipient ? copy.story.logout : copy.story.backToLogin}
                   onLogout={quitMemories}
                 />
               </div>
@@ -386,7 +414,9 @@ export function MemoryStory() {
               </div>
             ) : null}
             <p id="story-gesture-help" className="sr-only">
-              {isFinalScene
+              {publicFinaleOnly
+                ? copy.story.publicFinalHelp
+                : isFinalScene
                 ? copy.story.finalHelp
                 : copy.story.gestureHelp}
             </p>
@@ -406,6 +436,7 @@ export function MemoryStory() {
             copy={copy}
             onLanguageChange={setLanguage}
             onLogin={login}
+            onViewFinale={viewFinale}
           />
         ) : null}
       </div>
